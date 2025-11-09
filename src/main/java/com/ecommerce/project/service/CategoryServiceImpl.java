@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
@@ -37,31 +36,36 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public void createCategory(Category category)
+    public CategoryDTO createCategory(CategoryDTO categoryDTO)
     {
-        Category savedCategory = categoryRepository.findByCategoryName(category.getCategoryName());
-        if(savedCategory != null)
-            throw new APIException("Category with name " + category.getCategoryName() + " already exists");
-        categoryRepository.save(category);
+        Category category = modelMapper.map(categoryDTO, Category.class);
+        Category categoryFromDb = categoryRepository.findByCategoryName(category.getCategoryName());
+            if(categoryFromDb != null)
+                throw new APIException("Category with name " + category.getCategoryName() + " already exists");
+
+            Category savedCategory = categoryRepository.save(category);
+            return modelMapper.map(savedCategory, CategoryDTO.class);
     }
 
     @Override
-    public String deleteCategory(Long categoryId)
+    public CategoryDTO deleteCategory(Long categoryId)
     {
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "id", categoryId));
 
         categoryRepository.delete(category);
-        return "Category with id " + categoryId + " deleted successfully";
+        return modelMapper.map(category, CategoryDTO.class);
     }
 
     @Override
-    public Category updateCategory(Category category, Long categoryId)
+    public CategoryDTO updateCategory(CategoryDTO categoryDTO, Long categoryId)
     {
+        Category category = modelMapper.map(categoryDTO, Category.class);
         Category existingCategory = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "id", categoryId));
 
         existingCategory.setCategoryName(category.getCategoryName());
-        return categoryRepository.save(existingCategory);
+        categoryRepository.save(existingCategory);
+        return modelMapper.map(existingCategory, CategoryDTO.class);
     }
 }
