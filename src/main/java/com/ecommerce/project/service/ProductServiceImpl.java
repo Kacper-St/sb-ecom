@@ -6,29 +6,25 @@ import com.ecommerce.project.model.Product;
 import com.ecommerce.project.payload.ProductDTO;
 import com.ecommerce.project.payload.ProductResponse;
 import com.ecommerce.project.repositories.CategoryRepository;
-import com.ecommerce.project.repositories.ProductReposistory;
+import com.ecommerce.project.repositories.ProductRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class ProductServiceImpl implements ProductService {
 
     private final CategoryRepository categoryRepository;
-    private final ProductReposistory productReposistory;
-    private final ModelMapper modelMapper;
     private final ProductRepository productRepository;
+    private final ModelMapper modelMapper;
 
     public ProductServiceImpl(CategoryRepository categoryRepository,
-                              ProductReposistory productReposistory,
-                              ModelMapper modelMapper, ProductRepository productRepository) {
+                              ProductRepository productRepository,
+                              ModelMapper modelMapper) {
         this.categoryRepository = categoryRepository;
-        this.productReposistory = productReposistory;
-        this.modelMapper = modelMapper;
         this.productRepository = productRepository;
+        this.modelMapper = modelMapper;
     }
 
     @Override
@@ -41,13 +37,28 @@ public class ProductServiceImpl implements ProductService {
         double specialPrice = product.getPrice() -
                 ((product.getDiscount() * 0.01) * product.getPrice());
         product.setSpecialPrice(specialPrice);
-        Product savedProduct = productReposistory.save(product);
+        Product savedProduct = productRepository.save(product);
         return modelMapper.map(savedProduct, ProductDTO.class);
     }
 
     @Override
     public ProductResponse getAllProducts() {
         List<Product> products = productRepository.findAll();
+        List<ProductDTO> productDTOS = products.stream()
+                .map(product -> modelMapper.map(product, ProductDTO.class))
+                .toList();
+
+        ProductResponse productResponse = new ProductResponse();
+        productResponse.setContent(productDTOS);
+        return productResponse;
+    }
+
+    @Override
+    public ProductResponse searchByCategory(Long categoryId) {
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Category", "id", categoryId));
+
+        List<Product> products = productRepository.findByCategoryOrderByPriceAsc(category);
         List<ProductDTO> productDTOS = products.stream()
                 .map(product -> modelMapper.map(product, ProductDTO.class))
                 .toList();
