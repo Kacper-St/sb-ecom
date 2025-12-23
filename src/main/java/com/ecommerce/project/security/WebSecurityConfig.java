@@ -94,7 +94,7 @@ public class WebSecurityConfig {
                 "/swagger-resources/**",
                 "/configuration/security",
                 "/swagger-ui.html",
-                "webjars/**"));
+                "/webjars/**"));
     }
     @Bean
     public CommandLineRunner initData(RoleRepository roleRepository, UserRepository userRepository,
