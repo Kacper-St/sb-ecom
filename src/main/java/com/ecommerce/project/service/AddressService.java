@@ -9,4 +9,5 @@ public interface AddressService {
     AddressDTO createAddress(AddressDTO addressDTO, User user);
     List<AddressDTO> getAllAddresses();
     AddressDTO findAddressesById(Long addressId);
+    List<AddressDTO> findUserAddresses(User user);
 }

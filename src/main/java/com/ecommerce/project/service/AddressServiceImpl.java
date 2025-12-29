@@ -52,4 +52,16 @@ public class AddressServiceImpl implements AddressService {
                 .orElseThrow(() -> new ResourceNotFoundException("Address ", "addressId", addressId));
         return modelMapper.map(address, AddressDTO.class);
     }
+
+    @Override
+    public List<AddressDTO> findUserAddresses(User user) {
+
+        List<Address> addressList = user.getAddresses();
+
+        List<AddressDTO> addressDTOList = addressList.stream()
+                .map(address -> modelMapper.map(address, AddressDTO.class))
+                .toList();
+
+        return addressDTOList;
+    }
 }

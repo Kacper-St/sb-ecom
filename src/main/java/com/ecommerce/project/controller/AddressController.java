@@ -38,4 +38,11 @@ public class AddressController {
         AddressDTO addressDTO = addressService.findAddressesById(addressId);
         return new ResponseEntity<>(addressDTO, HttpStatus.OK);
     }
+
+    @GetMapping("/users/addresses")
+    public ResponseEntity<List<AddressDTO>> getUserAddresses() {
+        User user = authUtil.loggedInUser();
+        List<AddressDTO> addressesListDTO = addressService.findUserAddresses(user);
+        return new ResponseEntity<>(addressesListDTO, HttpStatus.OK);
+    }
 }
