@@ -1,5 +1,6 @@
 package com.ecommerce.project.controller;
 
+import com.ecommerce.project.model.Address;
 import com.ecommerce.project.model.User;
 import com.ecommerce.project.payload.AddressDTO;
 import com.ecommerce.project.service.AddressService;
@@ -44,5 +45,12 @@ public class AddressController {
         User user = authUtil.loggedInUser();
         List<AddressDTO> addressesListDTO = addressService.findUserAddresses(user);
         return new ResponseEntity<>(addressesListDTO, HttpStatus.OK);
+    }
+
+    @PutMapping("/addresses/{addressId}")
+    public ResponseEntity<AddressDTO> updateAddress(@Valid @RequestBody AddressDTO addressDTO,
+                                                    @PathVariable Long addressId) {
+        AddressDTO address = addressService.updateAddress(addressDTO, addressId);
+        return new ResponseEntity<>(address, HttpStatus.OK);
     }
 }

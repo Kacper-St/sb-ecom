@@ -5,6 +5,7 @@ import com.ecommerce.project.model.Address;
 import com.ecommerce.project.model.User;
 import com.ecommerce.project.payload.AddressDTO;
 import com.ecommerce.project.repositories.AddressRepository;
+import com.ecommerce.project.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ public class AddressServiceImpl implements AddressService {
 
     private final AddressRepository addressRepository;
     private final ModelMapper modelMapper;
+    private final UserRepository userRepository;
 
     @Override
     public AddressDTO createAddress(AddressDTO addressDTO, User user) {
@@ -63,5 +65,28 @@ public class AddressServiceImpl implements AddressService {
                 .toList();
 
         return addressDTOList;
+    }
+
+    @Override
+    public AddressDTO updateAddress(AddressDTO addressDTO, Long addressId) {
+
+        Address addressDB = addressRepository.findById(addressId)
+                .orElseThrow(() -> new ResourceNotFoundException("Address ", "addressId", addressId));
+
+        addressDB.setCountry(addressDTO.getCountry());
+        addressDB.setCityName(addressDTO.getCityName());
+        addressDB.setStreet(addressDTO.getStreet());
+        addressDB.setPincode(addressDTO.getPincode());
+        addressDB.setBuildingName(addressDTO.getBuildingName());
+        addressDB.setState(addressDTO.getState());
+
+        Address updateAddress = addressRepository.save(addressDB);
+
+        User user =  addressDB.getUser();
+        user.getAddresses().removeIf(address -> address.getAddressId().equals(addressId));
+        user.getAddresses().add(updateAddress);
+        userRepository.save(user);
+
+        return modelMapper.map(updateAddress, AddressDTO.class);
     }
 }
