@@ -89,4 +89,19 @@ public class AddressServiceImpl implements AddressService {
 
         return modelMapper.map(updateAddress, AddressDTO.class);
     }
+
+    @Override
+    public String deleteAddress(Long addressId) {
+
+        Address addressDB = addressRepository.findById(addressId)
+                .orElseThrow(() -> new ResourceNotFoundException("Address ", "addressId", addressId));
+
+        User user =  addressDB.getUser();
+        user.getAddresses().removeIf(address -> address.getAddressId().equals(addressId));
+        userRepository.save(user);
+
+        addressRepository.delete(addressDB);
+
+        return "Address with id: " + addressId + " has been deleted";
+    }
 }

@@ -12,4 +12,5 @@ public interface AddressService {
     AddressDTO findAddressesById(Long addressId);
     List<AddressDTO> findUserAddresses(User user);
     AddressDTO updateAddress(@Valid AddressDTO addressDTO, Long addressId);
+    String deleteAddress(Long addressId);
 }
