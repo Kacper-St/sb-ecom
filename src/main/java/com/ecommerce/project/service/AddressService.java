@@ -8,4 +8,5 @@ import java.util.List;
 public interface AddressService {
     AddressDTO createAddress(AddressDTO addressDTO, User user);
     List<AddressDTO> getAllAddresses();
+    AddressDTO findAddressesById(Long addressId);
 }

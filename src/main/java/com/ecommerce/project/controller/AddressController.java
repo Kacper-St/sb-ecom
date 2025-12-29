@@ -32,4 +32,10 @@ public class AddressController {
         List<AddressDTO> addressesList = addressService.getAllAddresses();
         return new ResponseEntity<>(addressesList, HttpStatus.OK);
     }
+
+    @GetMapping("/addresses/{addressId}")
+    public ResponseEntity<AddressDTO> getAddressById(@PathVariable Long addressId) {
+        AddressDTO addressDTO = addressService.findAddressesById(addressId);
+        return new ResponseEntity<>(addressDTO, HttpStatus.OK);
+    }
 }
